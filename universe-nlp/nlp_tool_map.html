@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Workbench: NLP tool map</title>
+<!--
+  UNIVERSE NLP: every tool, by station (rows) and toolbox (columns).
+  Same colors and fonts on all four pages.
+
+  TO ADD A TOOL:    copy one line in TOOLS and change the words.
+  TO MOVE A TOOL:   when you use something from the shelf, change its column and "shelf" to "used".
+  TO ADD A STATION: one line in STATIONS.   TO ADD A COLUMN: one line in COLUMNS.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#DED8C6; --surface:#F1EAD8; --surface-2:#F7F1E2;
+    --ink:#2C2318; --ink-soft:#6E5C46;
+    --bronze:#A66E33; --bronze-deep:#7A4E22;
+    --teal:#2F7D6B; --teal-deep:#1F5A4C;
+    --sky-soft:#E9F1F6; --sky-line:#AEC8D6;
+    --rule:#C6A97C; --rule-soft:#DAC49E;
+  }
+  :root[data-theme="dark"]{ color-scheme:dark;
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-size:18px;line-height:1.4;
+    display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  }
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;}
+
+  .bar{display:flex;align-items:flex-end;gap:.8rem 1.6rem;flex-wrap:wrap;padding:1.6rem 1.4rem 1.2rem;
+       border-bottom:1px solid var(--sky-line);background:linear-gradient(180deg,var(--sky-soft),var(--surface));}
+  h1{font-family:"Cinzel",Georgia,serif;font-size:2rem;font-weight:600;letter-spacing:.04em;line-height:1.1;color:var(--bronze-deep);}
+  .sub{font-style:italic;color:var(--ink-soft);}
+  .legend{display:flex;gap:.6rem;flex-wrap:wrap;margin-left:auto;align-items:center;}
+  .bar button{font-family:"IBM Plex Mono",monospace;font-size:.75rem;background:var(--surface-2);color:var(--ink-soft);
+       border:1px solid var(--rule);border-radius:999px;padding:.4rem .85rem;cursor:pointer;}
+  .bar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .bar a{font-family:"IBM Plex Mono",monospace;font-size:.75rem;background:var(--surface-2);color:var(--ink-soft);text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:.4rem .85rem;}
+  .bar a:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  .scroll{overflow:auto;}
+  table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:1420px;}
+  body.noshelf table{min-width:900px;}
+  body.noshelf .shelfcol{display:none;}
+  th,td{padding:.55rem;vertical-align:top;text-align:left;border-bottom:1px solid var(--rule-soft);}
+  thead th{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--rule);
+       font-family:"Cinzel",Georgia,serif;font-weight:600;font-size:.95rem;color:var(--bronze-deep);}
+  thead small{display:block;font-family:"EB Garamond",Georgia,serif;font-style:italic;font-weight:400;font-size:.88rem;color:var(--ink-soft);}
+  tbody th{position:sticky;left:0;z-index:1;background:var(--surface);font-weight:600;border-right:1px solid var(--rule);}
+  tbody th small{display:block;font-weight:400;font-style:italic;font-size:.88rem;color:var(--ink-soft);line-height:1.25;}
+  thead th:first-child{left:0;z-index:3;border-right:1px solid var(--rule);}
+  td.shelfcol{background:var(--surface);}
+  .firstshelf{border-left:3px double var(--rule);}
+
+  .tool{display:block;width:100%;text-align:left;cursor:pointer;margin-bottom:.3rem;padding:.28rem .5rem;border-radius:4px;
+       font-family:"IBM Plex Mono",monospace;font-size:.76rem;line-height:1.35;overflow-wrap:anywhere;color:var(--ink);background:var(--surface-2);}
+  .used{border:1.5px solid var(--teal);}
+  .known{border:1.5px dashed var(--bronze);}
+  .shelf{border:1px dotted var(--ink-soft);color:var(--ink-soft);background:transparent;}
+  .legend .tool{width:auto;margin:0;cursor:default;}
+  .tool[aria-pressed="true"]{background:var(--bronze-deep);color:var(--surface);border-color:var(--bronze-deep);}
+
+  .info{padding:.8rem 1.4rem;min-height:5.6rem;border-top:1px solid var(--sky-line);background:var(--sky-soft);}
+  .info h2{display:inline;font-family:"IBM Plex Mono",monospace;font-size:1rem;font-weight:500;color:var(--bronze-deep);}
+  .info span{font-style:italic;color:var(--ink-soft);margin-left:.7rem;}
+  .info p{max-width:75rem;}
+  /* Mudejar tiles: eight-pointed stars locked together with crosses */
+  .bar,.info{position:relative;overflow:hidden;}
+  .bar > *,.info > *{position:relative;}
+  .bar::before,.info::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23A66E33'%3E%3Cpath stroke-width='0.9' d='M56 28L47.8 36.2V47.8H36.2L28 56L19.8 47.8H8.2V36.2L0 28L8.2 19.8V8.2H19.8L28 0L36.2 8.2H47.8V19.8Z'/%3E%3Cpath stroke-width='1.4' transform='translate(28 28) rotate(22.5) scale(.5) translate(-28 -28)' d='M56 28L47.8 36.2V47.8H36.2L28 56L19.8 47.8H8.2V36.2L0 28L8.2 19.8V8.2H19.8L28 0L36.2 8.2H47.8V19.8Z'/%3E%3Cpath stroke-width='0.7' d='M0 7L7 0M49 0L56 7M56 49L49 56M7 56L0 49'/%3E%3C/g%3E%3C/svg%3E");background-size:56px 56px;
+  }
+  .bar::before{-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent);}
+  .info::before{background-position:left bottom;-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent);}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div>
+    <h1>The Workbench</h1>
+    <p class="sub">NLP tools: which station, which toolbox. Click any tool.</p>
+  </div>
+  <div class="legend">
+    <span class="tool used">used on text</span>
+    <span class="tool known">used before, not on text</span>
+    <span class="tool shelf">on the shelf</span>
+    <span>★ chosen for the project</span>
+    <span>☆ tried, not chosen</span>
+    <a href="index.html">← The Seven Worlds</a>
+    <a href="nlp_road.html">The Road →</a>
+    <a href="nlp_objects.html">Display Case →</a>
+    <button id="shelfBtn" type="button">Hide shelf</button>
+    <button id="themeBtn" type="button">Dark</button>
+  </div>
+</header>
+
+<div class="scroll" tabindex="0" aria-label="Tool map, scrolls sideways">
+  <table>
+    <thead><tr id="head"></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+<section class="info" aria-live="polite">
+  <h2 id="iName">Pick a tool</h2><span id="iWhere"></span>
+  <p id="iNote">Left of the double line is the bench: tools that have been run. Right of it is the shelf: tools not run yet, sorted by the reason why.</p>
+</section>
+
+<script>
+const COLUMNS = [
+  // id, title, small text, on the shelf?
+  ["py",     "Python, pandas", "hold the table, clean the text", false],
+  ["nltk",   "NLTK",           "small word jobs",                false],
+  ["spacy",  "spaCy",          "grammar and names",              false],
+  ["sk",     "scikit-learn",   "from numbers on",                false],
+  ["help",   "Helpers",        "one small job each",             false],
+  ["light",  "Not tried yet",  "light, fine on any PC",         true],
+  ["big",    "Too big for now",   "PyTorch or a large download",    true],
+  ["later",  "Later",          "LLMs and deep learning",   true]
+];
+
+const STATIONS = [
+  // id, name, the question it answers
+  ["load",  "Load, look",           "what do I have?"],
+  ["clean", "Normalize, clean",     "what is noise?"],
+  ["tok",   "Tokenize",             "where are the pieces?"],
+  ["stop",  "Stopwords",            "what can go? (not \"not\"!)"],
+  ["lemma", "Stem, lemma",          "which forms are one word?"],
+  ["vec",   "Vectorize",            "how do words become numbers?"],
+  ["model", "Model, with labels",   "which class is it?"],
+  ["senti", "Sentiment, no labels", "how does it sound?"],
+  ["topic", "Topics, no labels",    "what groups are there?"],
+  ["eval",  "Evaluate",             "how wrong is it, and where?"],
+  ["ner",   "Names",                "who and what is in the text?"],
+  ["parse", "Grammar",              "how do words hang together?"],
+  ["net",   "Words together",       "what appears side by side?"],
+  ["time",  "Over time",            "what changed, and when?"],
+  ["sum",   "Summarize",            "what is the short version?"]
+];
+
+const TOOLS = [
+  // station, column, name, "used" / "known" / "shelf", star (1 = chosen for the project, 2 = empty star: tried, not chosen), note
+  ["load","py","pd.read_csv","used",1,"Opens a table from a file. Old tweets may need encoding=\"latin-1\"."],
+  ["load","py","Counter","used",1,"Counts anything in a list: words, or odd characters. Good for looking before you decide."],
+  ["load","py","to_pickle, read_pickle","used",1,"Saves a finished table and brings it back, so slow steps run only once. Open only your own pickles."],
+  ["load","help","matplotlib","used",1,"Draws charts: tweets per day, sentiment over time."],
+  ["load","help","seaborn","known",0,"Nicer charts with less code."],
+
+  ["clean","py","re.sub","used",1,"Finds a pattern and replaces it: links, tags, extra characters. Links go before punctuation."],
+  ["clean","py","unicodedata","used",0,"Makes characters that look the same be the same (NFC, NFKD)."],
+  ["clean","py","encode, decode","used",1,"Repairs text that was read with the wrong alphabet: back to bytes, then read again with the right one. Comes before all cleaning. COVID project, step 5a."],
+  ["clean","py","html.unescape","used",1,"Turns web codes back into characters: &amp; becomes &. COVID project, step 5b."],
+  ["clean","help","emoji","used",0,"Turns emojis into words, so their meaning survives cleaning."],
+  ["clean","help","langdetect","used",0,"Guesses the language. Shaky on short texts."],
+  ["clean","help","GoogleTranslator","used",0,"Translates through an outside service, so never for confidential text. Blocks you after too many requests."],
+  ["clean","light","contractions","shelf",0,"didn't becomes did not. A small dictionary of your own does the same."],
+
+  ["tok","nltk","word_tokenize","used",2,"Solid default for words. Splits didn't into did + n't."],
+  ["tok","nltk","sent_tokenize","used",0,"Cuts text into sentences."],
+  ["tok","py",".split()","used",0,"Cuts at spaces. Good for a quick look, punctuation stays stuck to words."],
+  ["tok","py","re.findall","used",0,"Your own pattern: full control when you know your text."],
+  ["tok","spacy","nlp(text)","used",1,"Tokens plus everything else at once: lemma, part of speech, names, grammar. Slower."],
+  ["tok","help","BertTokenizer","used",0,"Cuts words into subwords (moist ##uri ##zer). Each big model brings its own."],
+  ["tok","big","Keras tokenizer","shelf",0,"Comes with TensorFlow, a very large install. A small version written by hand shows the same idea."],
+
+  ["stop","nltk","stopwords list","used",1,"Ready list. Take \"not\", \"no\", \"nor\" out of it for sentiment and clinical text."],
+  ["stop","spacy","is_stop","used",0,"spaCy's own list. Also removes \"not\"."],
+  ["stop","sk","stop_words=","used",1,"Removes stopwords inside the vectorizer. Easy to do the job twice without noticing."],
+  ["stop","sk","min_df","used",1,"Drops words that are in too few texts. min_df=10 cut 36,838 COVID words to about 5,000 and kept 92% of the text."],
+  ["stop","light","max_df","shelf",0,"Drops words that are in too many texts. Would have missed covid: it was in 49.9%, just under the usual 0.5."],
+
+  ["lemma","spacy","lemma_","used",1,"Real dictionary forms, using the sentence. Good default when meaning matters."],
+  ["lemma","nltk","Porter, Snowball","used",0,"Fast stemmers: cut endings by rules. Results may not be real words."],
+  ["lemma","nltk","Lancaster","used",0,"The most aggressive stemmer. Cuts a lot."],
+  ["lemma","nltk","WordNetLemmatizer","used",2,"Thinks every word is a noun unless you tell it the part of speech."],
+  ["lemma","nltk","pos_tag","used",0,"Gives the part of speech, for example to help WordNet."],
+  ["lemma","help","TextBlob","used",0,"Friendly wrapper around NLTK."],
+  ["lemma","py","own stemmers","used",0,"Two small stemmers written by hand, to see how the rules work."],
+  ["lemma","later","Krovetz","shelf",0,"One more stemmer, checks a dictionary. A name to recognize."],
+
+  ["vec","sk","TfidfVectorizer","used",1,"Counts words, and rare ones weigh more. Also lowercases and tokenizes by itself."],
+  ["vec","sk","CountVectorizer","used",1,"Bag of Words. With binary=True it would give one-hot."],
+  ["vec","sk","ngram_range","used",1,"Word pairs too, so \"not good\" gets its own column."],
+  ["vec","sk","MultiLabelBinarizer","used",0,"One-hot from lists of tokens."],
+  ["vec","py","numpy","used",0,"The math under the vectors: length (L2 norm) and angles between them."],
+  ["vec","light","gensim Word2Vec","shelf",0,"Words become positions, neighbors have similar meaning. Needs a lot of text to learn from."],
+  ["vec","light","en_core_web_md","shelf",0,"spaCy with real word vectors, about 40 MB."],
+  ["vec","big","GloVe, FastText vectors","shelf",0,"Ready vectors trained on huge text. The library is small, the vector files are not."],
+  ["vec","big","sentence-transformers","shelf",0,"One vector for a whole sentence. Needs PyTorch."],
+  ["vec","big","BERT vectors","shelf",0,"A word gets a different vector in each sentence: bank (river), bank (money). Needs PyTorch."],
+
+  ["model","sk","LogisticRegression","used",1,"Strong default, and you can read its weights: which words pull where. 79.6% on the COVID test, step 12."],
+  ["model","sk","MultinomialNB","used",1,"Naive Bayes. Very fast, good with little data. Behind the others in step 12."],
+  ["model","sk","SVC","used",0,"Widest gap between classes. Slow on many rows."],
+  ["model","sk","DecisionTreeClassifier","used",0,"Chain of yes/no questions. Usually weaker on text."],
+  ["model","sk","LinearSVC","used",1,"The fast SVM for text. In step 12 a tie with LogisticRegression, but harder to read."],
+  ["model","sk","DummyClassifier","used",1,"Always guesses the most common class. The number every other model has to beat."],
+  ["model","sk","RandomForestClassifier","known",0,"Many trees together."],
+  ["model","light","XGBoost","shelf",0,"Trees that fix each other's mistakes. A separate install."],
+  ["model","light","SelectKBest, chi2","shelf",0,"Feature selection: keep only the words that help."],
+  ["model","big","BERT, RoBERTa, DistilBERT","shelf",0,"Pretrained, then fine-tuned on your labels. Needs PyTorch, and really a GPU."],
+  ["model","later","LSTM, TextCNN","shelf",0,"Neural nets for sequences."],
+  ["model","later","LLM with a prompt","shelf",0,"Ask a model like GPT or Claude for the label."],
+
+  ["senti","nltk","VADER","used",1,"Word list with scores from -4 to +4, made for social media: knows capitals, !!!, emoticons and \"not\". Blind to words that are not on the list (sleep), and it scores denies as bad news. You can add your own words."],
+  ["senti","light","SentiWordNet","shelf",0,"Positive and negative scores for dictionary meanings. You must know which meaning is used."],
+
+  ["topic","sk","NMF","used",1,"Splits the TF-IDF table into topics you can read as word lists. A matrix factorization."],
+  ["topic","sk","KMeans","used",1,"Each text goes into exactly one group."],
+  ["topic","light","LDA","shelf",0,"The classic topic model: each text is a mix of topics. Works on counts. Often weak on short tweets."],
+
+  ["eval","sk","classification_report","used",1,"Precision, recall and F1 for each class."],
+  ["eval","sk","accuracy_score","used",0,"How many right overall. Can look great and be useless."],
+  ["eval","sk","confusion_matrix","used",1,"Shows what gets mixed up with what. Rows are the labels, columns the answers."],
+  ["eval","sk","cross_val_score","used",1,"Several splits instead of one: was it luck? With make_pipeline, so that the words are learned only from the training part."],
+  ["eval","later","ROUGE, BLEU, METEOR","shelf",0,"Compare a summary or translation with a human one. They compare words, not truth."],
+
+  ["ner","spacy","doc.ents","used",1,"Finds names, places, dates. The small model struggles with tweets: its most frequent PERSON was COVID-19."],
+  ["ner","spacy","displacy, style ent","used",0,"Colored boxes around names."],
+  ["ner","light","EntityRuler","shelf",0,"Your own rules and lists inside spaCy: drug names, doses, products. Would fix step 10 of the COVID project: a rule for words that start with covid or corona gives them the label DISEASE, before NER can call them a PERSON."],
+  ["ner","big","BERT-NER","shelf",0,"Uses the whole sentence. Take a cased model. Needs PyTorch."],
+  ["ner","later","HMM, CRF","shelf",0,"Classic models that label a whole row of words. Good to know by name."],
+
+  ["parse","spacy","dep_, head","used",0,"Which word belongs to which word."],
+  ["parse","spacy","pos_","used",0,"Part of speech: noun, verb, adjective."],
+  ["parse","spacy","displacy, style dep","used",0,"Draws the arrows."],
+  ["parse","nltk","EarleyChartParser","used",0,"Finds all trees that a handwritten grammar allows. Knows only the words you gave it."],
+  ["parse","nltk","Tree","used",0,"Draws a phrase tree."],
+  ["parse","big","Stanza","shelf",0,"Finds phrase trees by itself, many languages. About 430 MB with PyTorch."],
+  ["parse","later","CoreNLP","shelf",0,"Stanford's older toolkit, written in Java."],
+
+  ["net","help","networkx","used",1,"Draws words as dots and \"appear together\" as lines. Small install."],
+
+  ["time","py","groupby","used",1,"Group by date, take the average per day, look at the line. Always check how many texts each day has: two tweets made March 6 look like the happiest day of the pandemic."],
+
+  ["sum","help","TextRank","used",1,"Extractive: picks the tweets that are most similar to all the others. A method, not a library: built from TF-IDF and nx.pagerank."],
+  ["sum","light","LexRank","shelf",0,"A close cousin of TextRank."],
+  ["sum","big","BART, T5","shelf",0,"Abstractive: writes new sentences, and can invent things. Large models, need PyTorch."],
+  ["sum","later","LLM with a prompt","shelf",0,"The way most people summarize now. RAG belongs here too."]
+];
+
+const STATUS = { used: "used on text", known: "used before, not on text yet", shelf: "on the shelf" };
+
+function make(tag, text, className) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
+
+const firstShelf = COLUMNS.findIndex(c => c[3]);
+function columnClass(i) {
+  return (COLUMNS[i][3] ? "shelfcol" : "") + (i === firstShelf ? " firstshelf" : "");
+}
+
+const head = document.getElementById("head");
+const corner = make("th", "Station");
+corner.scope = "col";
+head.append(corner);
+COLUMNS.forEach((c, i) => {
+  const th = make("th", c[1], columnClass(i));
+  th.scope = "col";
+  th.append(make("small", c[2]));
+  head.append(th);
+});
+
+let picked = null;
+function show(button, tool, station, column) {
+  if (picked) picked.setAttribute("aria-pressed", "false");
+  picked = button;
+  button.setAttribute("aria-pressed", "true");
+  document.getElementById("iName").textContent = tool[2];
+  document.getElementById("iWhere").textContent = station[1] + " · " + column[1] + " · " + STATUS[tool[3]];
+  document.getElementById("iNote").textContent = tool[5];
+}
+
+STATIONS.forEach(s => {
+  const tr = make("tr");
+  const th = make("th", s[1]);
+  th.scope = "row";
+  th.append(make("small", s[2]));
+  tr.append(th);
+  COLUMNS.forEach((c, i) => {
+    const td = make("td", "", columnClass(i));
+    TOOLS.filter(t => t[0] === s[0] && t[1] === c[0]).forEach(t => {
+      const b = make("button", (t[4] === 2 ? "☆ " : t[4] ? "★ " : "") + t[2], "tool " + t[3]);
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => show(b, t, s, c));
+      td.append(b);
+    });
+    tr.append(td);
+  });
+  document.getElementById("rows").append(tr);
+});
+
+document.getElementById("shelfBtn").addEventListener("click", e => {
+  const hidden = document.body.classList.toggle("noshelf");
+  e.target.textContent = hidden ? "Show shelf" : "Hide shelf";
+});
+
+const themeBtn = document.getElementById("themeBtn");
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  themeBtn.textContent = dark ? "Light" : "Dark";
+}
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches);
+themeBtn.addEventListener("click", () => setTheme(document.documentElement.dataset.theme !== "dark"));
+</script>
+</body>
+</html>

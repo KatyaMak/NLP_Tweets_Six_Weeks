@@ -1,0 +1,9 @@
+# the tweets are not ours to share: get them from Kaggle (see README)
+data/*.csv
+
+# never here
+*.pkl
+*.jsonl
+
+.ipynb_checkpoints/
+__pycache__/

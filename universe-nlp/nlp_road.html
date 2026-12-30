@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Road: from tweet to table</title>
+<!-- UNIVERSE NLP: how the objects follow from each other. Sister page of the Workbench and the Display Case. How to add things: see the comment above ROAD. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#DED8C6; --surface:#F1EAD8; --surface-2:#F7F1E2;
+    --ink:#2C2318; --ink-soft:#6E5C46;
+    --bronze:#A66E33; --bronze-deep:#7A4E22;
+    --teal:#2F7D6B; --teal-deep:#1F5A4C;
+    --sky-soft:#E9F1F6; --sky-line:#AEC8D6;
+    --rule:#C6A97C; --rule-soft:#DAC49E;
+  }
+  :root[data-theme="dark"]{ color-scheme:dark;
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{background:var(--bg);color:var(--ink);font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-size:18px;line-height:1.45;}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;}
+
+  .bar{display:flex;align-items:flex-end;gap:.8rem 1.6rem;flex-wrap:wrap;padding:1.6rem 1.4rem 1.2rem;
+       border-bottom:1px solid var(--sky-line);background:linear-gradient(180deg,var(--sky-soft),var(--surface));}
+  h1{font-family:"Cinzel",Georgia,serif;font-size:2rem;font-weight:600;letter-spacing:.04em;line-height:1.1;color:var(--bronze-deep);}
+  .sub{font-style:italic;color:var(--ink-soft);}
+  .legend{display:flex;gap:.6rem;flex-wrap:wrap;margin-left:auto;align-items:center;}
+  .bar button{font-family:"IBM Plex Mono",monospace;font-size:.75rem;background:var(--surface-2);color:var(--ink-soft);
+       border:1px solid var(--rule);border-radius:999px;padding:.4rem .85rem;cursor:pointer;}
+  .bar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  .bar a{font-family:"IBM Plex Mono",monospace;font-size:.75rem;background:var(--surface-2);color:var(--ink-soft);text-decoration:none;
+       border:1px solid var(--rule);border-radius:999px;padding:.4rem .85rem;}
+  .bar a:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  main{max-width:88rem;margin:0 auto;padding:1.4rem 1.4rem 3rem;}
+  .key{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem;}
+  .k{padding:.15rem .7rem;border-radius:4px;font-size:.92rem;}
+  .part{font-family:"Cinzel",Georgia,serif;font-size:1.4rem;font-weight:600;color:var(--bronze-deep);margin-top:1.6rem;}
+  .lead{max-width:62rem;color:var(--ink-soft);margin:.2rem 0 1rem;}
+  .row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:1rem;align-items:stretch;}
+  .arrow{text-align:center;color:var(--bronze);font-size:1.2rem;line-height:1.5;}
+  .row + .arrow{width:60%;}
+  .again{font-size:.95rem;font-style:italic;border-top:1px dashed var(--rule);margin-top:.8rem;padding-top:.3rem;}
+  .obj{border-radius:8px;padding:.7rem 1rem;color:var(--ink);}
+  .col{background:color-mix(in srgb, var(--bronze) 26%, var(--surface));}
+  .tab{background:color-mix(in srgb, var(--teal) 32%, var(--surface));}
+  .oth{background:var(--surface-2);border:1px solid var(--rule);}
+  .k.later{border:1.5px dashed var(--rule);color:var(--ink-soft);}
+  .top{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;}
+  .top b{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.95rem;overflow-wrap:anywhere;}
+  .size{font-style:italic;color:var(--ink-soft);}
+  .step{font-family:"IBM Plex Mono",monospace;font-size:.78rem;border:1px solid var(--bronze);border-radius:999px;padding:.05rem .55rem;color:var(--bronze-deep);}
+  .inside{font-family:"IBM Plex Mono",monospace;font-size:.82rem;margin-top:.5rem;padding:.45rem .6rem;border-radius:4px;background:var(--surface);overflow-wrap:anywhere;}
+  .tool{border-left:3px solid var(--rule);padding:.3rem 0 .3rem .9rem;}
+  .path{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink-soft);overflow-wrap:anywhere;}
+  .path:first-child{color:var(--bronze-deep);font-weight:500;}
+  .tool p{font-size:1rem;margin-top:.3rem;}
+  .tool .stays{padding:.3rem .6rem;border:1px dashed var(--teal);border-radius:4px;}
+  .lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem;align-items:start;}
+  .lane{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:1rem;}
+  .lane.later{border-style:dashed;background:transparent;}
+  .lane h3{font-size:1.15rem;font-weight:600;display:flex;gap:.6rem;align-items:center;}
+  .from{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink-soft);margin-top:.3rem;overflow-wrap:anywhere;}
+  .lane .obj{padding:.5rem .7rem;margin-top:.4rem;}
+  .lane .tool p{font-size:.95rem;margin-top:.2rem;}
+  .answer{margin-top:.9rem;padding-top:.7rem;border-top:1px solid var(--rule-soft);font-style:italic;}
+  .target{outline:3px solid var(--bronze);outline-offset:4px;border-radius:8px;}
+  .trackwrap{overflow-x:auto;}
+  .track{border-collapse:collapse;width:100%;max-width:62rem;background:var(--sky-soft);border:1px solid var(--sky-line);}
+  .track th,.track td{text-align:left;padding:.45rem .9rem;border-bottom:1px solid var(--sky-line);}
+  .track th{font-weight:600;}
+  .track .what{font-family:"IBM Plex Mono",monospace;font-size:.85rem;}
+  .track .gone .what{color:var(--bronze-deep);}
+  @media (max-width:800px){.row{grid-template-columns:minmax(0,1fr);}.row + .arrow{width:auto;}}
+  /* Mudejar tiles: eight-pointed stars locked together with crosses */
+  .bar{position:relative;overflow:hidden;}
+  .bar > *{position:relative;}
+  .bar::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23A66E33'%3E%3Cpath stroke-width='0.9' d='M56 28L47.8 36.2V47.8H36.2L28 56L19.8 47.8H8.2V36.2L0 28L8.2 19.8V8.2H19.8L28 0L36.2 8.2H47.8V19.8Z'/%3E%3Cpath stroke-width='1.4' transform='translate(28 28) rotate(22.5) scale(.5) translate(-28 -28)' d='M56 28L47.8 36.2V47.8H36.2L28 56L19.8 47.8H8.2V36.2L0 28L8.2 19.8V8.2H19.8L28 0L36.2 8.2H47.8V19.8Z'/%3E%3Cpath stroke-width='0.7' d='M0 7L7 0M49 0L56 7M56 49L49 56M7 56L0 49'/%3E%3C/g%3E%3C/svg%3E");background-size:56px 56px;
+  }
+  .bar::before{-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent);}
+  /* the header upside down: tiles that fade out upwards */
+  html,body{height:auto;}
+  body{min-height:100vh;display:flex;flex-direction:column;}
+  body > *{flex:none;}
+  main{width:100%;}
+  .fadeout{position:relative;height:11rem;margin-top:auto;background:linear-gradient(0deg,var(--sky-soft),transparent);}
+  .fadeout::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23A66E33'%3E%3Cpath stroke-width='0.9' d='M56 28L47.8 36.2V47.8H36.2L28 56L19.8 47.8H8.2V36.2L0 28L8.2 19.8V8.2H19.8L28 0L36.2 8.2H47.8V19.8Z'/%3E%3Cpath stroke-width='1.4' transform='translate(28 28) rotate(22.5) scale(.5) translate(-28 -28)' d='M56 28L47.8 36.2V47.8H36.2L28 56L19.8 47.8H8.2V36.2L0 28L8.2 19.8V8.2H19.8L28 0L36.2 8.2H47.8V19.8Z'/%3E%3Cpath stroke-width='0.7' d='M0 7L7 0M49 0L56 7M56 49L49 56M7 56L0 49'/%3E%3C/g%3E%3C/svg%3E");background-size:56px 56px;background-position:left bottom;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent);}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div>
+    <h1>The Road</h1>
+    <p class="sub">COVID project: how one object became the next, and which tool did it.</p>
+  </div>
+  <div class="legend">
+    <a href="index.html">← The Seven Worlds</a>
+    <a href="nlp_tool_map.html">← The Workbench</a>
+    <a href="nlp_objects.html">Display Case →</a>
+    <button id="themeBtn" type="button">Dark</button>
+  </div>
+</header>
+
+<main>
+  <div class="key">
+    <span class="k col">column in df</span><span class="k tab">table of numbers</span><span class="k oth">list, names, picture</span>
+  </div>
+
+  <h2 class="part">One road: the text</h2>
+  <p class="lead">Follow tweet 52 down. On the left, what it looks like now. On the right, the tool that made it, from the big library down to the one button we pressed.</p>
+  <div id="road"></div>
+
+  <h2 class="part">The crossroads</h2>
+  <p class="lead">The text doesn't change anymore. Each road starts from something above and ends with an answer. Most of them don't need each other. Only 13 borrows the score from 11, and 14 borrows the topics from 9.</p>
+  <div id="lanes" class="lanes"></div>
+
+  <div id="later" class="lanes"></div>
+
+  <h2 class="part">Change tracker: the life of df and the tweet text</h2>
+  <p class="lead">Everything that happened to df, from the first step to the last. A step that isn't here only looked at it.</p>
+  <div class="trackwrap"><table class="track">
+    <thead><tr><th scope="col">Step</th><th scope="col">What changed</th><th scope="col">Made from</th><th scope="col">Rows × columns now</th></tr></thead>
+    <tbody id="track"></tbody>
+  </table></div>
+</main>
+
+<div class="fadeout" aria-hidden="true"></div>
+
+<script>
+/*
+  TO ADD AN OBJECT to the main road:  one more { } in ROAD.
+  TO ADD ONE to a side road:          one more { } in that lane's stops.
+  WHEN A STEP IS DONE:                move its lane from LATER to LANES and add its stops.
+
+  step   where in the notebook        name   the object's name in the code
+  kind   "col", "tab" or "oth"        size   how big it is
+  inside what it looks like           tool   the path: library, then smaller and smaller
+  did    what the tool did for us
+  stays  only if the tool itself is needed later: who asks it, and for what?
+  again  only if it is NOT made from the object above it: what is it made from?
+*/
+const ROAD = [
+  { step: "2", name: "df[\"OriginalTweet\"]", kind: "col", size: "41,157 tweets, raw",
+    inside: "you canÂ▯t afford months worth of food. #coronavirus @SenatorRomney https://t.co/0CV0...",
+    tool: ["pandas", "pd.read_csv(encoding=\"latin-1\")"], did: "Opened the file. Everything else starts here, and this column never changes." },
+  { step: "5a", name: "df[\"repaired\"]", kind: "col", size: "7,062 tweets changed",
+    inside: "you can’t afford months worth of food. #coronavirus @SenatorRomney https://t.co/0CV0...",
+    tool: ["Python", "text", ".encode() and .decode()"], did: "Read the damaged characters again with the right alphabet. The apostrophe is back." },
+  { step: "5b", name: "df[\"light\"]", kind: "col", size: "still real sentences",
+    inside: "you can't afford months worth of food. coronavirus @SenatorRomney",
+    tool: ["Python", "re, html", "re.sub(), html.unescape()"], did: "Removed links and the # sign, made quotes straight. Steps 10 and 11 come back to this one." },
+  { step: "5c, 5d", name: "df[\"strong\"]", kind: "col", size: "30 empty tweets deleted: 41,127 left",
+    inside: "you can't afford months worth of food coronavirus",
+    tool: ["Python", "re, text", "re.sub(), .lower()"], did: "Only plain words: no capitals, @names, digits or punctuation. The apostrophe stays." },
+  { step: "6b", name: "df[\"lemmas\"]", kind: "col", size: "a list of words for each tweet",
+    inside: "you | can | not | afford | month | worth | of | food | coronavirus",
+    tool: ["spaCy", "spacy.load(\"en_core_web_sm\")", "nlp.pipe()", "token.lemma_"], did: "Cut each tweet into tokens and took the dictionary form of each. can't became can + not." },
+  { step: "6c, 6d", name: "df[\"lemmas_nostop\"]", kind: "col", size: "4 more tweets deleted: 41,123 left",
+    inside: "not | afford | month | worth | food | coronavirus",
+    tool: ["NLTK", "nltk.corpus", "stopwords.words(\"english\")"], did: "Gave us the stopword list. We kept eight words: not, no, nor, up, down, more, few, against." },
+  { step: "7a", name: "df[\"final_text\"]", kind: "col", size: "the last form of the text",
+    inside: "not afford month worth food coronavirus",
+    tool: ["Python", "text", "\" \".join"], did: "Glued each list back into one string, because the next tool wants text." },
+  { step: "7d", name: "X_counts", kind: "tab", size: "41,123 tweets × 5,092 words",
+    inside: "not 1 | afford 1 | month 1 | worth 1 | food 1",
+    tool: ["scikit-learn", "sklearn.feature_extraction.text", "CountVectorizer(min_df=10)", ".fit_transform()"], did: "How many times is each word in each tweet?",
+    stays: "count_vec, the trained tool, stays. Step 8 asks it for the names of the columns (count_names) and for their numbers." },
+  { step: "7d", name: "X_tfidf", kind: "tab", again: "final_text", size: "41,123 tweets × 10,628 words and pairs",
+    inside: "not afford 0.22 | afford 0.20 | food 0.09 | not 0.08",
+    tool: ["scikit-learn", "sklearn.feature_extraction.text", "TfidfVectorizer(ngram_range=(1, 2))", ".fit_transform()"], did: "A score: how much does this word tell about this tweet?",
+    stays: "tfidf_vec, the trained tool, stays. It gives the names of the columns (tfidf_names), used in 7e, 9 and 12. In step 12 it will turn the test tweets into the same columns." }
+];
+
+const LANES = [
+  { step: "7e", title: "Typical words", from: "X_tfidf and df[\"Sentiment\"]", stops: [
+    { name: "negative, positive", kind: "oth", size: "True/False for each tweet", tool: ["pandas", ".isin()"], did: "Marked the tweets by their label." },
+    { name: "neg_mean, pos_mean", kind: "oth", size: "one number per word", tool: ["scikit-learn table", ".mean(axis=0)"], did: "The average negative and the average positive tweet." },
+    { name: "difference", kind: "oth", size: "one number per word", tool: ["pandas", "one minus the other"], did: "On which side does a word live?" }
+  ], answer: "panic, no, crisis on one side; hand, sanitizer, help on the other. According to somebody's labels." },
+  { step: "8", title: "Word network", from: "X_counts", stops: [
+    { name: "X_top", kind: "tab", size: "41,123 tweets × 40 words, 1 or 0", tool: ["scikit-learn table", "(X_counts > 0)", "[:, positions]"], did: "Is the word there? Only the 40 most common ones." },
+    { name: "together", kind: "tab", size: "40 words × 40 words", tool: ["matrix multiplication", "X_top.T @ X_top"], did: "In how many tweets are two words together?" },
+    { name: "links", kind: "oth", size: "51 pairs", tool: ["Python", "for loop"], did: "Kept the pairs with 700 tweets or more." },
+    { name: "graph", kind: "oth", size: "a picture", tool: ["networkx", "nx.Graph()", "nx.spring_layout()", "nx.draw_networkx()"], did: "Drew words as dots and links as lines." }
+  ], answer: "Food is the bridge. Prices and stores are different conversations." },
+  { step: "9", title: "Topics", from: "X_tfidf", stops: [
+    { name: "tweet_topics", kind: "tab", size: "41,123 tweets × 8 topics", tool: ["scikit-learn", "sklearn.decomposition", "NMF(n_components=8)", ".fit_transform()"], did: "How much of each topic is in each tweet?" },
+    { name: "topic_words", kind: "tab", size: "6 topics × 10,628 words (first try)", tool: ["the same NMF", ".components_"], did: "Which words make a topic?" },
+    { name: "main_topic", kind: "oth", size: "one topic number per tweet", tool: ["numpy", ".argmax(axis=1)"], did: "Took the strongest topic." },
+    { name: "boxes", kind: "oth", again: "X_tfidf", size: "one box number per tweet", tool: ["scikit-learn", "sklearn.cluster", "KMeans(n_clusters=8)", ".fit_predict()"], did: "Sorted the tweets a second way, to compare." }
+  ], answer: "Two methods agree on 78% of the tweets. Eight topics, two of them split by the Atlantic." },
+  { step: "10", title: "Names", from: "df[\"light\"], 8,000 tweets", stops: [
+    { name: "names", kind: "oth", size: "15,884 finds: name, label", tool: ["spaCy", "spacy.load(\"en_core_web_sm\")", "nlp_names.pipe()", "doc.ents"], did: "Wrote down everything that looks like a name." },
+    { name: "clean_names", kind: "oth", size: "the same without the virus", tool: ["pandas", ".str.contains()", "names[~virus]"], did: "Took out covid and corona." }
+  ], answer: "The most mentioned PERSON is COVID-19." },
+  { step: "11", title: "Mood, word list", from: "df[\"light\"]", stops: [
+    { name: "df[\"vader_score\"]", kind: "col", size: "one number per tweet, -1 to +1", tool: ["NLTK", "nltk.sentiment.vader", "SentimentIntensityAnalyzer()", ".polarity_scores()"], did: "Looked up each word in a list with scores and added them up." },
+    { name: "df[\"vader_label\"]", kind: "col", size: "Positive, Neutral, Negative", tool: ["Python", "get_label(score)"], did: "Cut the score at 0.05 and -0.05." },
+    { name: "df[\"label3\"]", kind: "col", size: "three labels instead of five", again: "df[\"Sentiment\"]", tool: ["pandas", ".str.replace()"], did: "Joined the Extremely ones with the others, to compare." }
+  ], answer: "95% agreement, too good to be true: the Sentiment column was probably made by VADER or a tool like it, not by people." },
+  { step: "12", title: "Mood, learned", from: "df[\"final_text\"] and df[\"label3\"]", stops: [
+    { name: "scores", kind: "oth", size: "five numbers per model", tool: ["scikit-learn", "sklearn.model_selection", "make_pipeline()", "cross_val_score(cv=5)"], did: "Compared a dumb baseline and three models, on train only." },
+    { name: "logreg", kind: "oth", size: "a trained model", again: "X_tfidf", tool: ["scikit-learn", "sklearn.linear_model", "LogisticRegression()", ".fit()"], did: "Learned from all of train which words push where." },
+    { name: "push", kind: "tab", size: "3 labels × 10,628 words", tool: ["the same model", ".coef_"], did: "Let us look inside: panic, crisis, thank, hand." },
+    { name: "X_test", kind: "tab", size: "3,798 test tweets × 10,628 words", again: "the test file", tool: ["our own prepare()", "tfidf_vec", ".transform()"], did: "Sent the test tweets down the same road, into the same columns. No fit." },
+    { name: "answers", kind: "oth", size: "one label per test tweet", tool: ["logreg", ".predict()"], did: "Labeled tweets it had never seen." }
+  ], answer: "79.6% on the test, 79.5% in cross-validation. It learned to imitate the labels, with their mistakes: hand is positive." },
+  { step: "13", title: "Mood over time", from: "df and the test file, joined", stops: [
+    { name: "six", kind: "oth", size: "44,921 tweets, 44 days", tool: ["pandas", "pd.concat()"], did: "Put the two weeks of test and the four weeks of train together." },
+    { name: "days", kind: "tab", size: "44 days × mean, count", tool: ["pandas", ".groupby(\"TweetAt\")", ".agg()"], did: "Average VADER score and number of tweets for each day." },
+    { name: "enough", kind: "tab", size: "33 days with 100 tweets or more", tool: ["pandas", "days[\"count\"] >= 100"], did: "Threw out the days that only a handful of people wrote on." }
+  ], answer: "The score rises a little, by 0.06. Most of it is the word panic leaving, not proof of a better mood." },
+  { step: "14", title: "Short version", from: "X_tfidf and main_topic", stops: [
+    { name: "similar", kind: "tab", size: "600 tweets × 600 tweets", tool: ["matrix multiplication", "small @ small.T"], did: "How similar is each tweet to each other?" },
+    { name: "rank", kind: "oth", size: "one number per tweet", tool: ["networkx", "nx.from_numpy_array()", "nx.pagerank()"], did: "Let the tweets vote for those similar to them." }
+  ], answer: "Five real tweets that speak for a topic." }
+];
+
+const TRACKER = [
+  // step, what changed, made from, rows × columns after it
+  ["2",   "df is born: raw data",               "the train file",    "41,157 × 6"],
+  ["3",   "TweetAt: text becomes real dates",   "itself",            "41,157 × 6"],
+  ["5a",  "+ repaired",                         "OriginalTweet",     "41,157 × 7"],
+  ["5b",  "+ light",                            "repaired",          "41,157 × 8"],
+  ["5c",  "+ strong",                           "light",             "41,157 × 9"],
+  ["5d",  "- 30 rows, empty after cleaning",    "",                  "41,127 × 9"],
+  ["6b",  "+ lemmas",                           "strong",            "41,127 × 10"],
+  ["6c",  "+ lemmas_nostop",                    "lemmas",            "41,127 × 11"],
+  ["6d",  "- 4 rows, only stopwords in them",   "",                  "41,123 × 11"],
+  ["7a",  "+ final_text",                       "lemmas_nostop",     "41,123 × 12"],
+  ["11b", "+ vader_score",                      "light",             "41,123 × 13"],
+  ["11b", "+ vader_label",                      "vader_score",       "41,123 × 14"],
+  ["11c", "+ label3",                           "Sentiment",         "41,123 × 15"]
+];
+
+const LATER = [
+];
+
+function make(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  return el;
+}
+
+function drawObject(o) {
+  const box = make("div", "obj " + o.kind);
+  const top = make("div", "top");
+  if (o.step) top.append(make("span", "step", o.step));
+  top.append(make("b", "", o.name), make("span", "size", o.size));
+  box.append(top);
+  if (o.inside) box.append(make("div", "inside", o.inside));
+  return box;
+}
+
+function drawTool(o) {
+  const box = make("div", "tool");
+  o.tool.forEach((t, i) => {
+    const line = make("div", "path", (i ? "└ " : "") + t);
+    line.style.paddingLeft = i ? (i - 1) * 1.1 + "em" : "0";
+    box.append(line);
+  });
+  box.append(make("p", "", o.did));
+  if (o.stays) box.append(make("p", "stays", o.stays));
+  return box;
+}
+
+function drawArrow(o) {
+  return o.again ? make("div", "arrow again", "again from " + o.again + " ↓") : make("div", "arrow", "↓");
+}
+
+const road = document.getElementById("road");
+ROAD.forEach((o, i) => {
+  const row = make("div", "row" + (o.kind === "tab" ? " end" : ""));
+  row.append(drawObject(o), drawTool(o));
+  const rowId = "step" + o.step.split(",")[0];
+  if (!document.getElementById(rowId)) row.id = rowId;
+  if (i) road.append(drawArrow(o));
+  road.append(row);
+});
+
+function drawLane(lane, isLater) {
+  const box = make("section", "lane" + (isLater ? " later" : ""));
+  box.id = "step" + lane.step;
+  const h = make("h3");
+  h.append(make("span", "step", lane.step), document.createTextNode(lane.title));
+  box.append(h, make("div", "from", "from " + lane.from));
+  lane.stops.forEach(s => box.append(drawArrow(s), drawTool(s), drawObject(s)));
+  box.append(make("p", "answer", lane.answer));
+  return box;
+}
+LANES.forEach(l => document.getElementById("lanes").append(drawLane(l, false)));
+LATER.forEach(l => document.getElementById("later").append(drawLane(l, true)));
+
+TRACKER.forEach(t => {
+  const tr = make("tr", t[1][0] === "-" ? "gone" : "");
+  const first = make("td");
+  first.append(make("span", "step", t[0]));
+  tr.append(first, make("td", "what", t[1]), make("td", "what", t[2] ? "← " + t[2] : ""), make("td", "", t[3]));
+  document.getElementById("track").append(tr);
+});
+
+// a link like nlp_road.html#step8 jumps to that step
+const target = location.hash && document.getElementById(location.hash.slice(1));
+if (target) { target.scrollIntoView(); target.classList.add("target"); }
+
+const themeBtn = document.getElementById("themeBtn");
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  themeBtn.textContent = dark ? "Light" : "Dark";
+}
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches);
+themeBtn.addEventListener("click", () => setTheme(document.documentElement.dataset.theme !== "dark"));
+</script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Universe NLP: The Seven Worlds</title>
+<!-- UNIVERSE NLP, first page. Then: nlp_tool_map.html (Workbench), nlp_road.html (Road), nlp_objects.html (Display Case). How to add things: see the comment above WORLDS. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#DED8C6; --surface:#F1EAD8; --surface-2:#F7F1E2;
+    --ink:#2C2318; --ink-soft:#6E5C46;
+    --bronze:#A66E33; --bronze-deep:#7A4E22;
+    --teal:#2F7D6B; --teal-deep:#1F5A4C;
+    --sky-soft:#E9F1F6; --sky-line:#AEC8D6;
+    --rule:#C6A97C; --rule-soft:#DAC49E;
+  }
+  :root[data-theme="dark"]{ color-scheme:dark;
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{background:var(--bg);color:var(--ink);font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-size:18px;line-height:1.45;}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;}
+
+  .bar{display:flex;align-items:flex-end;gap:.8rem 1.6rem;flex-wrap:wrap;padding:1.6rem 1.4rem 1.2rem;
+       border-bottom:1px solid var(--sky-line);background:linear-gradient(180deg,var(--sky-soft),var(--surface));}
+  h1{font-family:"Cinzel",Georgia,serif;font-size:2rem;font-weight:600;letter-spacing:.04em;line-height:1.1;color:var(--bronze-deep);}
+  .sub{font-style:italic;color:var(--ink-soft);}
+  .legend{display:flex;gap:.6rem;flex-wrap:wrap;margin-left:auto;align-items:center;}
+  .bar button{font-family:"IBM Plex Mono",monospace;font-size:.75rem;background:var(--surface-2);color:var(--ink-soft);
+       border:1px solid var(--rule);border-radius:999px;padding:.4rem .85rem;cursor:pointer;}
+  .bar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  .bar a{font-family:"IBM Plex Mono",monospace;font-size:.75rem;background:var(--surface-2);color:var(--ink-soft);text-decoration:none;
+       border:1px solid var(--rule);border-radius:999px;padding:.4rem .85rem;}
+  .bar a:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  .course{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink-soft);}
+  main{max-width:92rem;margin:0 auto;padding:1.2rem 1.4rem 3rem;}
+  .lead{max-width:64rem;color:var(--ink-soft);margin-bottom:.8rem;}
+  .mapwrap{overflow-x:auto;}
+  svg#map{display:block;width:100%;min-width:1050px;}
+  .world{cursor:pointer;outline:none;}
+  .world > rect{stroke:var(--rule);stroke-width:1.4;}
+  .world.read > rect{fill:color-mix(in srgb, var(--bronze) 18%, var(--surface));}
+  .world.num > rect{fill:color-mix(in srgb, var(--teal) 20%, var(--surface));}
+  .world:hover > rect,.world:focus-visible > rect{stroke:var(--bronze);stroke-width:2.6;}
+  .world.sel > rect{stroke:var(--bronze-deep);stroke-width:3;}
+  .world.second > rect{stroke:var(--bronze);stroke-width:3;stroke-dasharray:8 6;}
+  .wname{font-family:"Cinzel",Georgia,serif;font-size:16px;font-weight:600;fill:var(--bronze-deep);}
+  .node{cursor:pointer;outline:none;}
+  .node rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1;}
+  .node text{font-family:"IBM Plex Mono",monospace;font-size:13px;fill:var(--ink);}
+  .node.star rect{stroke:var(--teal);stroke-width:1.6;}
+  .node:hover rect,.node:focus-visible rect{stroke:var(--bronze);stroke-width:2.4;}
+  .node.sel rect{fill:var(--bronze-deep);stroke:var(--bronze-deep);}
+  .node.sel text{fill:var(--surface);}
+  .border{stroke:var(--bronze-deep);stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round;}
+  .bordername,.sidelabel,.islandname{font-family:"EB Garamond",Georgia,serif;font-style:italic;fill:var(--ink-soft);}
+  .bordername{font-size:18px;fill:var(--bronze-deep);} .sidelabel{font-size:19px;} .islandname{font-size:16px;}
+  .island{fill:var(--surface);stroke:var(--rule);stroke-dasharray:4 4;}
+  .passport{stroke:var(--bronze-deep);stroke-width:2.6;stroke-dasharray:9 6;pointer-events:none;visibility:hidden;}
+  .passport.on{visibility:visible;}
+  .info{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:1.1rem 1.4rem;margin-top:.8rem;min-height:15rem;}
+  .info h2{font-family:"Cinzel",Georgia,serif;font-size:1.35rem;font-weight:600;color:var(--bronze-deep);}
+  .info p{max-width:66rem;margin-top:.4rem;}
+  .info .is{font-size:1.2rem;font-style:italic;}
+  .info .tweet{font-family:"IBM Plex Mono",monospace;font-size:.88rem;background:var(--surface-2);padding:.5rem .8rem;border-radius:4px;}
+  .info .steps{margin-top:.8rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;}
+  .info .steps a,.info button{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink-soft);background:var(--surface-2);text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:.35rem .8rem;cursor:pointer;}
+  .info button{margin-top:.8rem;}
+  .info .steps a:hover,.info button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  /* Mudejar tiles: eight-pointed stars locked together with crosses */
+  .bar{position:relative;overflow:hidden;}
+  .bar > *{position:relative;}
+  .bar::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23A66E33'%3E%3Cpath stroke-width='0.9' d='M56 28L47.8 36.2V47.8H36.2L28 56L19.8 47.8H8.2V36.2L0 28L8.2 19.8V8.2H19.8L28 0L36.2 8.2H47.8V19.8Z'/%3E%3Cpath stroke-width='1.4' transform='translate(28 28) rotate(22.5) scale(.5) translate(-28 -28)' d='M56 28L47.8 36.2V47.8H36.2L28 56L19.8 47.8H8.2V36.2L0 28L8.2 19.8V8.2H19.8L28 0L36.2 8.2H47.8V19.8Z'/%3E%3Cpath stroke-width='0.7' d='M0 7L7 0M49 0L56 7M56 49L49 56M7 56L0 49'/%3E%3C/g%3E%3C/svg%3E");background-size:56px 56px;
+  }
+  .bar::before{-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent);}
+  /* the header upside down: tiles that fade out upwards */
+  html,body{height:auto;}
+  body{min-height:100vh;display:flex;flex-direction:column;}
+  body > *{flex:none;}
+  main{width:100%;}
+  .fadeout{position:relative;height:11rem;margin-top:auto;background:linear-gradient(0deg,var(--sky-soft),transparent);}
+  .fadeout::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23A66E33'%3E%3Cpath stroke-width='0.9' d='M56 28L47.8 36.2V47.8H36.2L28 56L19.8 47.8H8.2V36.2L0 28L8.2 19.8V8.2H19.8L28 0L36.2 8.2H47.8V19.8Z'/%3E%3Cpath stroke-width='1.4' transform='translate(28 28) rotate(22.5) scale(.5) translate(-28 -28)' d='M56 28L47.8 36.2V47.8H36.2L28 56L19.8 47.8H8.2V36.2L0 28L8.2 19.8V8.2H19.8L28 0L36.2 8.2H47.8V19.8Z'/%3E%3Cpath stroke-width='0.7' d='M0 7L7 0M49 0L56 7M56 49L49 56M7 56L0 49'/%3E%3C/g%3E%3C/svg%3E");background-size:56px 56px;background-position:left bottom;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent);}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div>
+    <p class="course">Universe NLP</p>
+    <h1>The Seven Worlds</h1>
+    <p class="sub">What is a text, for this tool? Seven answers.</p>
+  </div>
+  <div class="legend">
+    <a href="nlp_tool_map.html">The Workbench →</a>
+    <a href="nlp_road.html">The Road →</a>
+    <a href="nlp_objects.html">Display Case →</a>
+    <button id="themeBtn" type="button">Dark</button>
+  </div>
+</header>
+
+<main>
+  <p class="lead">A text travels from left to right. Click a world to see how it looks at a text, how it fails, and where it was in the COVID project. Click a tool to see its second home, if it has one. ★ = chosen for the project.</p>
+  <div class="mapwrap"><svg id="map" viewBox="0 0 1380 590" role="group" aria-label="Map of seven worlds, two on the readable side of the border and five on the other side"></svg></div>
+  <section id="info" class="info" aria-live="polite"></section>
+</main>
+
+<div class="fadeout" aria-hidden="true"></div>
+
+<script>
+/*
+  TO ADD A TOOL:  one more [name, star, second home] in a world's tools.
+                  star: 1 = chosen for the project.  second home: number of another world, or 0.
+  steps:          where it was in the project. Each becomes a link to The Road.
+*/
+const WORLDS = [
+  { n: 1, name: "Symbols", x: 20, y: 70, w: 205, h: 430, side: "read",
+    is: "a string of characters",
+    how: "It looks at letters, signs and spaces, one after the other. It doesn't know what a word is, let alone what it means.",
+    tweet: "c | a | n | ' | t",
+    fails: "One wrong character, and nothing matches. can't had become canÂ▯t, and for a search it was a different word.",
+    steps: ["5a", "5b", "5c"],
+    tools: [["encode, decode", 1, 0], ["html.unescape", 1, 0], ["re.sub", 1, 0], [".split()", 0, 0], ["unicodedata", 0, 0], ["emoji", 0, 2], ["Porter, Snowball", 0, 2]] },
+  { n: 2, name: "Rules, dictionaries", x: 240, y: 70, w: 215, h: 430, side: "read",
+    is: "words to look up, sentences that obey rules",
+    how: "Somebody wrote a list or a grammar. The tool looks things up in it. You can read every reason it has.",
+    tweet: "of: on the stopword list, out.   not: we took it off the list, stays.",
+    fails: "What isn't on the list doesn't exist. VADER doesn't know sleep, so I can sleep and I can't sleep are both 0. And denies counts as bad news.",
+    steps: ["6c", "11"],
+    tools: [["stopwords list", 1, 0], ["VADER", 1, 0], ["WordNet", 0, 0], ["EntityRuler", 0, 0], ["Earley parser", 0, 6], ["SentiWordNet", 0, 0], ["contractions", 0, 1]] },
+  { n: 3, name: "Probability, counting", x: 500, y: 70, w: 265, h: 205, side: "num",
+    is: "a bag of words",
+    how: "How often is a word here, and how often elsewhere? Everything follows from counting.",
+    tweet: "cause 2 | not 1 | afford 1 | food 1",
+    fails: "It loses the order. In tweet 52, go and not became a pair, although they came from two different sentences.",
+    steps: ["7d", "8", "12"],
+    tools: [["CountVectorizer", 1, 0], ["n-grams", 1, 0], ["Naive Bayes", 1, 0], ["LDA", 0, 0], ["HMM", 0, 0]] },
+  { n: 4, name: "Distance, geometry", x: 780, y: 70, w: 265, h: 205, side: "num",
+    is: "a point in space",
+    how: "Every text gets coordinates. Similar texts are near each other, and near can be measured.",
+    tweet: "not afford 0.22 | afford 0.20 | food 0.09 ... one point in 10,628 dimensions",
+    fails: "Near isn't the same as alike. KMeans made a box with toilet paper on the label: 8,950 tweets, and only 1,848 of them were from the toilet paper topic.",
+    steps: ["7d", "9", "14"],
+    tools: [["TF-IDF", 1, 3], ["cosine similarity", 1, 0], ["KMeans", 1, 0], ["Word2Vec vectors", 0, 7], ["GloVe, FastText", 0, 7]] },
+  { n: 5, name: "Linear core", x: 500, y: 295, w: 265, h: 205, side: "num",
+    is: "a sum of weights",
+    how: "Each word pushes a little in some direction. Add up all the pushes, and you have the answer.",
+    tweet: "no pushes to Negative, not panic pushes to Positive",
+    fails: "It learns every silliness of its teacher. hand got +5.3 for Positive, because the labels came with it.",
+    steps: ["9", "12"],
+    tools: [["LogisticRegression", 1, 3], ["LinearSVC", 1, 4], ["NMF", 1, 0], ["PCA, SVD", 0, 4], ["CRF", 0, 3]] },
+  { n: 6, name: "Networks", x: 780, y: 295, w: 265, h: 205, side: "num",
+    is: "a dot with lines to others",
+    how: "What a word or a tweet is, you see from its connections.",
+    tweet: "a dot, tied to every other tweet that shares its words",
+    fails: "Typical isn't the same as important. In the food topic, the one tweet about helping the elderly came last.",
+    steps: ["8", "14"],
+    tools: [["word network", 1, 3], ["TextRank", 1, 4], ["dependency arrows", 0, 2], ["entity linking", 0, 0]] },
+  { n: 7, name: "Learned machines", x: 1065, y: 70, w: 295, h: 430, side: "num",
+    is: "whatever training has made of it",
+    how: "Nobody wrote the rules. The machine found its own, in many examples, and they are spread over its numbers.",
+    tweet: "ca + n't → can + not. spaCy decided that from the neighbors.",
+    fails: "It's wrong without a sign of doubt, and you can't look up why. The most mentioned PERSON of March 2020 was COVID-19.",
+    steps: ["6b", "10"],
+    tools: [["spaCy", 1, 2], ["BERT, RoBERTa", 0, 0], ["LSTM, TextCNN", 0, 0], ["Stanza", 0, 6], ["sentence-transformers", 0, 4], ["GPT, Claude", 0, 0]] }
+];
+
+const NS = "http://www.w3.org/2000/svg";
+const map = document.getElementById("map");
+function svg(tag, attrs, text, parent) {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text) el.textContent = text;
+  (parent || map).append(el);
+  return el;
+}
+function clickable(g, label, action) {
+  g.setAttribute("role", "button");
+  g.setAttribute("tabindex", "0");
+  g.setAttribute("aria-label", label);
+  g.addEventListener("click", e => { e.stopPropagation(); action(); });
+  g.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); action(); }
+  });
+}
+
+svg("text", { x: 238, y: 45, class: "sidelabel", "text-anchor": "middle" }, "you can still read it");
+svg("text", { x: 930, y: 45, class: "sidelabel", "text-anchor": "middle" }, "from here on, it is numbers");
+svg("line", { x1: 477, y1: 22, x2: 477, y2: 545, class: "border" });
+svg("text", { x: 477, y: 570, class: "bordername", "text-anchor": "middle" }, "the border: step 7");
+
+WORLDS.forEach(w => {
+  w.g = svg("g", { class: "world " + w.side });
+  svg("rect", { x: w.x, y: w.y, width: w.w, height: w.h, rx: 12 }, "", w.g);
+  svg("text", { x: w.x + 14, y: w.y + 27, class: "wname" }, w.n + "  " + w.name, w.g);
+  clickable(w.g, "World " + w.n + ": " + w.name, () => showWorld(w));
+  w.tools.forEach((t, i) => {
+    const y = w.y + 42 + i * 31;
+    const g = svg("g", { class: "node" + (t[1] ? " star" : "") });
+    svg("rect", { x: w.x + 12, y: y, width: w.w - 24, height: 26, rx: 4 }, "", g);
+    svg("text", { x: w.x + 22, y: y + 17.5 }, (t[1] ? "★ " : "") + t[0], g);
+    clickable(g, t[0] + (t[1] ? ", chosen for the project" : ""), () => showTool(w, t, w.x + w.w / 2, y + 13, g));
+  });
+});
+
+svg("rect", { x: 590, y: 520, width: 360, height: 34, rx: 17, class: "island" });
+svg("text", { x: 770, y: 542, class: "islandname", "text-anchor": "middle" }, "a small island: decision trees, forests");
+
+const link = svg("line", { class: "passport", x1: 0, y1: 0, x2: 0, y2: 0 });
+const info = document.getElementById("info");
+function make(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  return el;
+}
+function clear() {
+  map.querySelectorAll(".sel, .second").forEach(e => e.classList.remove("sel", "second"));
+  link.classList.remove("on");
+}
+function fact(name, text, className) {
+  const p = make("p", className);
+  p.append(make("b", "", name + " "), document.createTextNode(text));
+  return p;
+}
+function stepLinks(w) {
+  const p = make("p", "steps");
+  p.append(make("b", "", "In the project: "));
+  w.steps.forEach(s => {
+    const a = make("a", "", "step " + s + " →");
+    a.href = "nlp_road.html#step" + s;
+    p.append(a);
+  });
+  return p;
+}
+
+function showWorld(w) {
+  clear();
+  w.g.classList.add("sel");
+  info.replaceChildren(
+    make("h2", "", w.n + "  " + w.name),
+    make("p", "is", "Here a text is " + w.is + "."),
+    make("p", "", w.how),
+    fact("Tweet 52 here:", w.tweet, "tweet"),
+    fact("How it fails:", w.fails),
+    stepLinks(w)
+  );
+}
+
+function showTool(w, t, x, y, g) {
+  clear();
+  w.g.classList.add("sel");
+  g.classList.add("sel");
+  const home = WORLDS.find(o => o.n === t[2]);
+  if (home) {
+    home.g.classList.add("second");
+    link.setAttribute("x1", x); link.setAttribute("y1", y);
+    link.setAttribute("x2", home.x + home.w / 2); link.setAttribute("y2", home.y + 22);
+    link.classList.add("on");
+  }
+  const back = make("button", "", "About this world");
+  back.type = "button";
+  back.addEventListener("click", () => showWorld(w));
+  info.replaceChildren(
+    make("h2", "", t[0]),
+    make("p", "is", "Lives in " + w.name + ": here a text is " + w.is + "."),
+    make("p", "", home ? "It has a second passport, for " + home.name + ", where a text is " + home.is + "." : "One passport only."),
+    make("p", "", t[1] ? "★ Chosen for the project." : "Not chosen for the project."),
+    back
+  );
+}
+
+const themeBtn = document.getElementById("themeBtn");
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  themeBtn.textContent = dark ? "Light" : "Dark";
+}
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches);
+themeBtn.addEventListener("click", () => setTheme(document.documentElement.dataset.theme !== "dark"));
+showWorld(WORLDS[0]);
+</script>
+</body>
+</html>
